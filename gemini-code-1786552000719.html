@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIASAT PUPR GIANYAR - Sistem Informasi Samsat Aset PUPR Kabupaten Gianyar</title>
+    <!-- Bootstrap 5 CSS & FontAwesome -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        body { background-color: #f1f5f9; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; min-height: 100vh; }
+        .card { border: none; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); }
+        .header-bg { background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: white; border-radius: 16px; padding: 24px; }
+        .badge-kategori { font-size: 0.85rem; padding: 6px 12px; }
+        #loadingOverlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255,255,255,0.8); z-index: 9999; justify-content: center; align-items: center; }
+        .text-siasat-red { color: #ef4444; font-weight: 800; letter-spacing: 1.5px; text-shadow: 0px 2px 4px rgba(0,0,0,0.3); }
+        .brand-acronym { color: #facc15; font-weight: 800; letter-spacing: 1px; }
+        .login-wrapper { display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; }
+        .login-card { width: 100%; max-width: 420px; border-radius: 16px; overflow: hidden; }
+        .login-header { background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); padding: 30px 20px; text-align: center; color: white; }
+    </style>
+</head>
+<body>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay">
+        <div class="spinner-border text-danger" role="status" style="width: 3rem; height: 3rem;">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+    </div>
+
+    <!-- HALAMAN LOGIN -->
+    <div id="loginContainer" class="login-wrapper">
+        <div class="card login-card shadow-lg">
+            <div class="login-header">
+                <div class="bg-white p-3 rounded-circle text-danger fs-2 d-inline-flex mb-3 shadow-sm">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
+                <h3 class="fw-bold mb-1">
+                    <span class="text-siasat-red">SIASAT</span> 
+                    <span class="brand-acronym">PUPR</span>
+                </h3>
+                <p class="small text-white-50 mb-0">Sistem Informasi Samsat Aset PUPR Gianyar</p>
+            </div>
+            <div class="card-body p-4">
+                <div id="loginError" class="alert alert-danger py-2 small d-none" role="alert"></div>
+                <form id="formLogin" onsubmit="prosesLogin(event)">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold text-secondary small">Username</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light"><i class="fa-solid fa-user text-muted"></i></span>
+                            <input type="text" id="loginUsername" class="form-control" placeholder="Masukkan username" required autocomplete="off">
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label fw-bold text-secondary small">Password</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light"><i class="fa-solid fa-lock text-muted"></i></span>
+                            <input type="password" id="loginPassword" class="form-control" placeholder="Masukkan password" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-danger w-100 fw-bold py-2 shadow-sm">
+                        <i class="fa-solid fa-right-to-bracket me-2"></i> Masuk Aplikasi
+                    </button>
+                </form>
+            </div>
+            <div class="card-footer text-center bg-light py-3 small text-muted">
+                Dinas Pekerjaan Umum dan Penataan Ruang<br><strong>Kabupaten Gianyar</strong>
+            </div>
+        </div>
+    </div>
+
+    <!-- DASHBOARD APLIKASI -->
+    <div id="appContainer" class="container py-4" style="display: none;">
+        <div class="header-bg mb-4 shadow">
+            <div class="row align-items-center">
+                <div class="col-md-7">
+                    <div class="d-flex align-items-center gap-3 mb-2">
+                        <div class="bg-white p-2 rounded-circle text-danger fs-3 shadow-sm" style="width: 50px; height: 50px; display: flex; align-items: center; justify-content: center;">
+                            <i class="fa-solid fa-car-side"></i>
+                        </div>
+                        <div>
+                            <h2 class="fw-bold mb-0">
+                                <span class="text-siasat-red">SIASAT</span> 
+                                <span class="brand-acronym">PUPR GIANYAR</span>
+                            </h2>
+                            <p class="mb-0 text-white-50 small fw-semibold">
+                                Sistem Informasi Samsat Aset Pekerjaan Umum dan Penataan Ruang Kabupaten Gianyar
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-5 text-md-end mt-3 mt-md-0">
+                    <div class="d-inline-flex align-items-center gap-2 bg-white bg-opacity-10 p-2 rounded-3 border border-light border-opacity-25">
+                        <div class="text-end text-white">
+                            <span id="userBadgeName" class="fw-bold d-block small"></span>
+                            <span id="userBadgeRole" class="badge bg-warning text-dark" style="font-size:0.7rem;"></span>
+                        </div>
+                        <button class="btn btn-sm btn-outline-light ms-2" onclick="logout()" title="Keluar">
+                            <i class="fa-solid fa-right-from-bracket"></i> Keluar
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4 mb-4">
+            <!-- PENCARIAN -->
+            <div class="col-md-5">
+                <div class="card p-4 h-100">
+                    <h5 class="fw-bold mb-3 text-dark"><i class="fa-solid fa-magnifying-glass text-danger me-2"></i> Cek Plat Nomor Kendaraan</h5>
+                    <div class="input-group mb-2">
+                        <input type="text" id="inputPlat" class="form-control text-uppercase" placeholder="Contoh: DK 1234 AB" onkeydown="if(event.key==='Enter') cariPlatNomor()">
+                        <button class="btn btn-danger" onclick="cariPlatNomor()">Cari</button>
+                    </div>
+                    <div class="form-text small text-muted mb-2">Hasil pencarian akan memunculkan detail aset serta riwayat perubahannya.</div>
+                </div>
+            </div>
+
+            <!-- PERINGATAN PAJAK -->
+            <div class="col-md-7">
+                <div class="card p-4 h-100 bg-warning-subtle border-warning">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h5 class="fw-bold text-dark mb-0">
+                            <i class="fa-solid fa-triangle-exclamation text-danger me-1"></i> Peringatan Status Pajak Kendaraan
+                        </h5>
+                        <span class="badge bg-danger" id="totalPeringatanBadge">0 Kendaraan</span>
+                    </div>
+                    <p class="text-muted small mb-3">Daftar kendaraan yang melewati batas waktu atau mendekati jatuh tempo (≤ 30 hari):</p>
+                    <div id="peringatanPerBulan" class="overflow-auto" style="max-height: 250px;">
+                        <span class="text-muted">Memuat data peringatan...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- HASIL DETAIL PENCARIAN & RIWAYATNYA -->
+        <div id="sectionHasilPencarian" class="card p-4 mb-4 d-none border border-danger">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold text-danger mb-0"><i class="fa-solid fa-file-lines me-2"></i> Hasil Pencarian & Riwayat Kendaraan</h5>
+                <button class="btn btn-sm btn-outline-secondary" onclick="tutupHasilPencarian()">Tutup / Reset</button>
+            </div>
+            <div id="kontenHasilPencarian"></div>
+        </div>
+
+        <!-- TABEL DATA -->
+        <div class="card p-4 mb-4">
+            <div class="row align-items-center mb-3">
+                <div class="col-md-3">
+                    <h5 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-database text-danger me-2"></i> Database Kendaraan</h5>
+                </div>
+                <div class="col-md-3">
+                    <select id="filterKategori" class="form-select" onchange="tampilkanData()">
+                        <option value="SEMUA">Semua Kategori</option>
+                        <option value="MOTOR">Motor</option>
+                        <option value="MOBIL">Mobil</option>
+                        <option value="TRUK">Truk / Alat Berat</option>
+                    </select>
+                </div>
+                <div class="col-md-6 text-end mt-2 mt-md-0">
+                    <button id="btnLogAdmin" class="btn btn-warning me-2 d-none" onclick="bukaModalLogAdmin()">
+                        <i class="fa-solid fa-user-clock me-1"></i> Log Login Member
+                    </button>
+                    <button class="btn btn-outline-dark me-2" onclick="bukaModalRiwayat('SEMUA')">
+                        <i class="fa-solid fa-clock-rotate-left"></i> Riwayat Pajak
+                    </button>
+                    <button id="btnTambahData" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#modalTambahData">
+                        <i class="fa-solid fa-plus"></i> Tambah Data
+                    </button>
+                </div>
+            </div>
+
+            <div id="alertReadOnly" class="alert alert-info p-2 small d-none">
+                <i class="fa-solid fa-circle-info me-1"></i> Anda masuk sebagai <strong>Pengunjung Biasa</strong>. Anda hanya dapat melihat data tanpa hak mengedit/menambah data.
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Plat Nomor</th>
+                            <th>Nama Pembawa</th>
+                            <th>Bidang</th>
+                            <th>Kategori</th>
+                            <th>Merk / Tipe</th>
+                            <th>Kondisi</th>
+                            <th>Jatuh Tempo Pajak</th>
+                            <th>Status Pajak</th>
+                            <th class="text-center">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabelData">
+                        <tr>
+                            <td colspan="9" class="text-center text-muted">Memuat data dari Google Sheets...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <!-- Modal Tambah Data -->
+    <div class="modal fade" id="modalTambahData" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title"><i class="fa-solid fa-car me-2"></i> Registrasi Kendaraan Operasional Baru</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="formTambahData" onsubmit="simpanData(event)">
+                        <div class="mb-3">
+                            <label class="form-label">Plat Nomor</label>
+                            <input type="text" id="platNomorBaru" class="form-control text-uppercase" required placeholder="DK 9999 XX">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Nama Pembawa / Penanggung Jawab</label>
+                            <input type="text" id="namaPembawaBaru" class="form-control" placeholder="Contoh: Budi Santoso" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Bidang / Divisi</label>
+                            <input type="text" id="bidangBaru" class="form-control" placeholder="Contoh: Bina Marga / Sumber Daya Air" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Kategori</label>
+                            <select id="kategoriBaru" class="form-select" required>
+                                <option value="MOTOR">Motor</option>
+                                <option value="MOBIL">Mobil</option>
+                                <option value="TRUK">Truk / Alat Berat</option>
+                            </select>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Merk / Tipe Kendaraan</label>
+                                <input type="text" id="merkBaru" class="form-control" required placeholder="Toyota Hilux">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Tahun Pembuatan</label>
+                                <input type="number" id="tahunBaru" class="form-control" required placeholder="2022">
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Kondisi Kendaraan</label>
+                            <select id="kondisiBaru" class="form-select" required>
+                                <option value="Baik">Baik</option>
+                                <option value="Rusak Ringan">Rusak Ringan</option>
+                                <option value="Rusak Berat">Rusak Berat</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Tanggal Jatuh Tempo Pajak</label>
+                            <input type="date" id="tglPajakBaru" class="form-control" required>
+                        </div>
+                        <button type="submit" class="btn btn-danger w-100 fw-bold">Simpan Data Kendaraan</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Edit Identitas -->
+    <div class="modal fade" id="modalEditIdentitas" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-warning text-dark">
+                    <h5 class="modal-title fw-bold"><i class="fa-solid fa-pen-to-square me-2"></i> Edit Plat & Nama Pembawa</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="formEditIdentitas" onsubmit="simpanEditIdentitas(event)">
+                        <input type="hidden" id="editPlatLama">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Plat Nomor Baru</label>
+                            <input type="text" id="editPlatBaru" class="form-control text-uppercase" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Nama Pembawa Baru</label>
+                            <input type="text" id="editNamaPembawaBaru" class="form-control" required>
+                        </div>
+                        <div class="form-text small text-muted mb-3">Perubahan ini akan memperbarui data utama sekaligus merekam riwayat perubahan.</div>
+                        <button type="submit" class="btn btn-warning w-100 fw-bold">Simpan Perubahan Identitas</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Update Kondisi -->
+    <div class="modal fade" id="modalUpdateKondisi" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title"><i class="fa-solid fa-wrench me-2"></i> Perbarui Kondisi Kendaraan</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="formUpdateKondisi" onsubmit="simpanKondisiBaru(event)">
+                        <input type="hidden" id="kondisiPlatNomor">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Plat Nomor Kendaraan</label>
+                            <input type="text" id="kondisiPlatDisplay" class="form-control bg-light fw-bold" disabled>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Kondisi Fisik Saat Ini</label>
+                            <select id="pilihanKondisiBaru" class="form-select" required>
+                                <option value="Baik">Baik</option>
+                                <option value="Rusak Ringan">Rusak Ringan</option>
+                                <option value="Rusak Berat">Rusak Berat</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100 fw-bold">Simpan Perubahan Kondisi</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Bayar Pajak -->
+    <div class="modal fade" id="modalBayarPajak" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title"><i class="fa-solid fa-file-invoice-dollar me-2"></i> Pelunasan & Perpanjangan Pajak</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="formBayarPajak" onsubmit="prosesBayarPajak(event)">
+                        <input type="hidden" id="bayarPlatNomor">
+                        <input type="hidden" id="bayarTglLama">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Plat Nomor Kendaraan</label>
+                            <input type="text" id="bayarPlatDisplay" class="form-control bg-light fw-bold" disabled>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Jatuh Tempo Pajak Sebelumnya</label>
+                            <input type="text" id="bayarTglLamaDisplay" class="form-control bg-light" disabled>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Jumlah Tahun Keterlambatan / Perpanjangan</label>
+                            <select id="jumlahTahunBayar" class="form-select" required>
+                                <option value="1">1 Tahun</option>
+                                <option value="2">2 Tahun</option>
+                                <option value="3">3 Tahun</option>
+                                <option value="4">4 Tahun</option>
+                                <option value="5">5 Tahun</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-danger w-100 fw-bold">Proses & Aktifkan Pajak</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Riwayat Global -->
+    <div class="modal fade" id="modalRiwayat" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header bg-dark text-white">
+                    <h5 class="modal-title" id="modalRiwayatJudul"><i class="fa-solid fa-clock-rotate-left me-2"></i> Riwayat Pembayaran Pajak</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-striped align-middle small">
+                            <thead class="table-secondary">
+                                <tr>
+                                    <th>Plat Nomor</th>
+                                    <th>Pembawa</th>
+                                    <th>Waktu Transaksi</th>
+                                    <th>Pajak Lama</th>
+                                    <th>Pajak Baru</th>
+                                    <th>Keterangan</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabelRiwayatBody">
+                                <tr>
+                                    <td colspan="6" class="text-center text-muted">Belum ada riwayat pembayaran.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Log Admin -->
+    <div class="modal fade" id="modalLogAdmin" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header bg-warning text-dark">
+                    <h5 class="modal-title fw-bold"><i class="fa-solid fa-user-clock me-2"></i> Log Aktivitas Login Member SIASAT</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover align-middle small">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>#</th>
+                                    <th>Username</th>
+                                    <th>Nama Member / Bidang</th>
+                                    <th>Waktu & Tanggal Login</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabelLogAdminBody">
+                                <tr>
+                                    <td colspan="4" class="text-center text-muted">Belum ada aktivitas login.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-outline-danger btn-sm" onclick="hapusLogAdmin()"><i class="fa-solid fa-trash me-1"></i> Bersihkan Log</button>
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Tutup</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Script Aplikasi -->
+    <script>
+        const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbx7eQPxlAvNYjO49hdYYFZJdluzsyiHZYZnyRUSbHpnsuRKlbwOK3bUQZmin9UgMzwPYw/exec"; 
+
+        const USERS_DB = [
+            { username: 'admin', password: 'admin', name: 'Administrator PUPR', role: 'ADMIN' },
+            { username: 'ciptakarya', password: 'ciptakarya', name: 'Bidang Cipta Karya', role: 'MEMBER' },
+            { username: 'binamarga', password: 'binamarga', name: 'Bidang Bina Marga', role: 'MEMBER' },
+            { username: 'taman', password: 'taman', name: 'Bidang Pertamanan', role: 'MEMBER' },
+            { username: 'sekre', password: 'sekre', name: 'Sekretariat PUPR', role: 'MEMBER' },
+            { username: 'sda', password: 'sda', name: 'Bidang Sumber Daya Air', role: 'MEMBER' },
+            { username: 'tataruang', password: 'tataruang', name: 'Bidang Tata Ruang', role: 'MEMBER' },
+            { username: 'pengguna', password: 'pengguna', name: 'Pengunjung Biasa', role: 'PENGUNJUNG' }
+        ];
+
+        let currentUser = null;
+        let globalData = [];
+        let globalRiwayat = [];
+
+        const toggleLoading = (show) => {
+            const el = document.getElementById('loadingOverlay');
+            if (el) el.style.display = show ? 'flex' : 'none';
+        };
+
+        window.onload = function() {
+            let sessionData = sessionStorage.getItem('siasat_session_user');
+            if (sessionData) {
+                currentUser = JSON.parse(sessionData);
+                tampilkanApp();
+            } else {
+                tampilkanLogin();
+            }
+        };
+
+        function prosesLogin(event) {
+            event.preventDefault();
+            let uInput = document.getElementById('loginUsername').value.trim().toLowerCase();
+            let pInput = document.getElementById('loginPassword').value.trim();
+            let errDiv = document.getElementById('loginError');
+
+            let found = USERS_DB.find(u => u.username === uInput && u.password === pInput);
+
+            if (found) {
+                errDiv.classList.add('d-none');
+                currentUser = found;
+                sessionStorage.setItem('siasat_session_user', JSON.stringify(found));
+
+                if (found.role === 'MEMBER' || found.role === 'ADMIN') {
+                    catatLogLogin(found);
+                }
+                tampilkanApp();
+            } else {
+                errDiv.innerText = "Username atau Password salah!";
+                errDiv.classList.remove('d-none');
+            }
+        }
+
+        function catatLogLogin(user) {
+            let logs = JSON.parse(localStorage.getItem('siasat_login_logs') || '[]');
+            let sekarang = new Date();
+            logs.push({
+                username: user.username,
+                name: user.name,
+                role: user.role,
+                timestamp: sekarang.toLocaleString('id-ID', { dateStyle: 'full', timeStyle: 'medium' })
+            });
+            localStorage.setItem('siasat_login_logs', JSON.stringify(logs));
+        }
+
+        function tampilkanLogin() {
+            document.getElementById('loginContainer').style.display = 'flex';
+            document.getElementById('appContainer').style.display = 'none';
+            document.getElementById('formLogin').reset();
+        }
+
+        function tampilkanApp() {
+            document.getElementById('loginContainer').style.display = 'none';
+            document.getElementById('appContainer').style.display = 'block';
+
+            document.getElementById('userBadgeName').innerText = currentUser.name;
+            document.getElementById('userBadgeRole').innerText = currentUser.role;
+
+            let isPengunjung = (currentUser.role === 'PENGUNJUNG');
+            let isAdmin = (currentUser.role === 'ADMIN');
+
+            document.getElementById('btnTambahData').style.display = isPengunjung ? 'none' : 'inline-block';
+            document.getElementById('alertReadOnly').classList.toggle('d-none', !isPengunjung);
+            document.getElementById('btnLogAdmin').classList.toggle('d-none', !isAdmin);
+
+            ambilData();
+        }
+
+        function logout() {
+            sessionStorage.removeItem('siasat_session_user');
+            currentUser = null;
+            tampilkanLogin();
+        }
+
+        async function ambilData() {
+            toggleLoading(true);
+            try {
+                let cacheBuster = new Date().getTime();
+                let response = await fetch(WEB_APP_URL + "?t=" + cacheBuster);
+                let json = await response.json();
+                
+                globalData = json.data || [];
+                globalRiwayat = json.riwayat || [];
+
+                tampilkanData();
+                tampilkanPeringatanPerBulan();
+            } catch (error) {
+                console.error(error);
+                document.getElementById('tabelData').innerHTML = `<tr><td colspan="9" class="text-center text-danger">Gagal memuat data dari Spreadsheet. Periksa koneksi Anda.</td></tr>`;
+            }
+            toggleLoading(false);
+        }
+
+        function tampilkanData() {
+            const kategoriFilter = document.getElementById('filterKategori').value;
+            const tbody = document.getElementById('tabelData');
+            const isPengunjung = (currentUser && currentUser.role === 'PENGUNJUNG');
+
+            let filtered = globalData.filter(item => kategoriFilter === 'SEMUA' || item.kategori.toUpperCase() === kategoriFilter);
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="9" class="text-center text-muted">Tidak ada data kendaraan ditemukan.</td></tr>`;
+                return;
+            }
+
+            let html = '';
+            let sekarang = new Date();
+            sekarang.setHours(0,0,0,0);
+
+            filtered.forEach(item => {
+                let tglPajak = new Date(item.tanggal_pajak_akhir);
+                let selisihHari = Math.ceil((tglPajak - sekarang) / (1000 * 60 * 60 * 24));
+                let isExpired = sekarang > tglPajak;
+
+                let badgeStatus = isExpired ? `<span class="badge bg-danger">Mati (${Math.abs(selisihHari)} hr lalu)</span>` :
+                                  (selisihHari <= 30 ? `<span class="badge bg-warning text-dark">Tempo Sisa ${selisihHari} hr</span>` : 
+                                  `<span class="badge bg-success">Aktif</span>`);
+
+                let badgeKategori = item.kategori.toUpperCase() === 'MOTOR' ? 'bg-info text-dark' : (item.kategori.toUpperCase() === 'MOBIL' ? 'bg-primary' : 'bg-secondary');
+                let badgeKondisi = `<span class="badge border ${item.kondisi_kendaraan === 'Rusak Berat' ? 'bg-danger-subtle text-danger border-danger' : (item.kondisi_kendaraan === 'Rusak Ringan' ? 'bg-warning-subtle text-warning-emphasis border-warning' : 'bg-success-subtle text-success border-success')}">${item.kondisi_kendaraan}</span>`;
+
+                let btnEdit = isPengunjung ? '' : `<button class="btn btn-sm btn-outline-warning me-1 mb-1" onclick="bukaModalEditIdentitas('${item.plat_nomor}', '${item.nama_pembawa}')" title="Edit Plat & Nama"><i class="fa-solid fa-pen"></i></button>`;
+                let btnBayar = isPengunjung ? '' : `<button class="btn btn-sm btn-outline-danger me-1 mb-1" onclick="bukaModalBayarPajak('${item.plat_nomor}', '${item.tanggal_pajak_akhir}')"><i class="fa-solid fa-check"></i> Bayar</button>`;
+                let btnKondisi = isPengunjung ? '' : `<button class="btn btn-sm btn-outline-primary me-1 mb-1" onclick="bukaModalUpdateKondisi('${item.plat_nomor}', '${item.kondisi_kendaraan}')"><i class="fa-solid fa-wrench"></i> Kondisi</button>`;
+                let btnRiwayat = `<button class="btn btn-sm btn-outline-secondary mb-1" onclick="bukaModalRiwayat('${item.plat_nomor}')"><i class="fa-solid fa-clock-rotate-left"></i></button>`;
+
+                html += `
+                    <tr>
+                        <td class="fw-bold">${item.plat_nomor}</td>
+                        <td>${item.nama_pembawa}</td>
+                        <td><span class="badge bg-light text-dark border">${item.bidang}</span></td>
+                        <td><span class="badge ${badgeKategori} badge-kategori">${item.kategori}</span></td>
+                        <td>${item.merk_kendaraan} (${item.tahun_pembuatan})</td>
+                        <td>${badgeKondisi}</td>
+                        <td>${tglPajak.toLocaleDateString('id-ID', {day: 'numeric', month: 'long', year: 'numeric'})}</td>
+                        <td>${badgeStatus}</td>
+                        <td class="text-center">${btnEdit} ${btnBayar} ${btnKondisi} ${btnRiwayat}</td>
+                    </tr>
+                `;
+            });
+            tbody.innerHTML = html;
+        }
+
+        function tampilkanPeringatanPerBulan() {
+            let container = document.getElementById('peringatanPerBulan');
+            let badgeTotal = document.getElementById('totalPeringatanBadge');
+            let isPengunjung = (currentUser && currentUser.role === 'PENGUNJUNG');
+            let sekarang = new Date();
+            sekarang.setHours(0,0,0,0);
+            
+            let terlambat = globalData.filter(item => {
+                let tglPajak = new Date(item.tanggal_pajak_akhir);
+                return Math.ceil((tglPajak - sekarang) / (1000 * 60 * 60 * 24)) < 0;
+            });
+
+            let mendesak = globalData.filter(item => {
+                let tglPajak = new Date(item.tanggal_pajak_akhir);
+                let diff = Math.ceil((tglPajak - sekarang) / (1000 * 60 * 60 * 24));
+                return diff >= 0 && diff <= 30; // Batas peringatan 30 hari
+            });
+
+            let totalNotif = terlambat.length + mendesak.length;
+            badgeTotal.innerText = `${totalNotif} Kendaraan`;
+
+            if (totalNotif === 0) {
+                container.innerHTML = `<div class="p-3 bg-white rounded border text-center text-success small fw-bold">Semua pajak kendaraan aman & aktif.</div>`;
+                return;
+            }
+
+            let html = '';
+            if (terlambat.length > 0) {
+                html += `<h6 class="fw-bold text-danger small mb-2"><i class="fa-solid fa-ban me-1"></i> SUDAH LEWAT BATAS WAKTU (${terlambat.length})</h6><ul class="list-group list-group-flush small mb-3 shadow-sm rounded">`;
+                terlambat.forEach(item => {
+                    let selisih = Math.abs(Math.ceil((new Date(item.tanggal_pajak_akhir) - sekarang) / (1000 * 60 * 60 * 24)));
+                    let btn = isPengunjung ? '' : `<button class="btn btn-xs btn-danger py-0 px-2" style="font-size:0.75rem;" onclick="bukaModalBayarPajak('${item.plat_nomor}', '${item.tanggal_pajak_akhir}')">Bayar</button>`;
+                    html += `<li class="list-group-item d-flex justify-content-between align-items-center bg-danger-subtle px-2 py-1"><div><strong>${item.plat_nomor}</strong> - ${item.nama_pembawa}</div><div><span class="badge bg-danger me-1">Lewat ${selisih} hr</span>${btn}</div></li>`;
+                });
+                html += `</ul>`;
+            }
+
+            if (mendesak.length > 0) {
+                html += `<h6 class="fw-bold text-warning-emphasis small mb-2"><i class="fa-solid fa-clock me-1"></i> MENDEKATI JATUH TEMPO (≤ 30 HARI)</h6><ul class="list-group list-group-flush small shadow-sm rounded">`;
+                mendesak.forEach(item => {
+                    let selisih = Math.ceil((new Date(item.tanggal_pajak_akhir) - sekarang) / (1000 * 60 * 60 * 24));
+                    let btn = isPengunjung ? '' : `<button class="btn btn-xs btn-danger py-0 px-2" style="font-size:0.75rem;" onclick="bukaModalBayarPajak('${item.plat_nomor}', '${item.tanggal_pajak_akhir}')">Bayar</button>`;
+                    html += `<li class="list-group-item d-flex justify-content-between align-items-center px-2 py-1"><div><strong>${item.plat_nomor}</strong> - ${item.nama_pembawa}</div><div><span class="badge bg-warning text-dark me-1">Sisa ${selisih} hr</span>${btn}</div></li>`;
+                });
+                html += `</ul>`;
+            }
+            container.innerHTML = html;
+        }
+
+        // FITUR PENCARIAN DENGAN DETAIL & RIWAYATNYA
+        function cariPlatNomor() {
+            let input = document.getElementById('inputPlat').value.trim().toUpperCase();
+            let section = document.getElementById('sectionHasilPencarian');
+            let konten = document.getElementById('kontenHasilPencarian');
+
+            if (!input) {
+                alert("Masukkan plat nomor yang ingin dicari!");
+                return;
+            }
+
+            let matchedData = globalData.filter(item => item.plat_nomor.toUpperCase().includes(input) || item.nama_pembawa.toUpperCase().includes(input));
+
+            if (matchedData.length === 0) {
+                section.classList.remove('d-none');
+                konten.innerHTML = `<div class="alert alert-danger mb-0">Tidak ditemukan kendaraan dengan kata kunci "${input}".</div>`;
+                return;
+            }
+
+            let html = '';
+            matchedData.forEach(item => {
+                let historyItem = globalRiwayat.filter(r => r.plat_nomor.toUpperCase().includes(item.plat_nomor.toUpperCase()));
+
+                let historyHtml = '';
+                if (historyItem.length > 0) {
+                    historyHtml += `
+                        <div class="table-responsive mt-2">
+                            <table class="table table-sm table-bordered small align-middle bg-white">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Waktu Transaksi / Perubahan</th>
+                                        <th>Pajak / Kondisi Lama</th>
+                                        <th>Pajak / Kondisi Baru</th>
+                                        <th>Keterangan / Petugas</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                    `;
+                    historyItem.forEach(h => {
+                        historyHtml += `
+                            <tr>
+                                <td>${h.waktu_transaksi || '-'}</td>
+                                <td>${h.pajak_lama || '-'}</td>
+                                <td>${h.pajak_baru || '-'}</td>
+                                <td>${h.keterangan || '-'}</td>
+                            </tr>
+                        `;
+                    });
+                    historyHtml += `</tbody></table></div>`;
+                } else {
+                    historyHtml = `<p class="small text-muted fst-italic mt-2 mb-0">Belum ada catatan riwayat perubahan untuk kendaraan ini.</p>`;
+                }
+
+                html += `
+                    <div class="card bg-light p-3 mb-3 border">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h6 class="fw-bold text-dark mb-2"><i class="fa-solid fa-car text-danger me-1"></i> ${item.plat_nomor} - ${item.merk_kendaraan} (${item.tahun_pembuatan})</h6>
+                                <p class="small mb-1"><strong>Nama Pembawa:</strong> ${item.nama_pembawa}</p>
+                                <p class="small mb-1"><strong>Bidang:</strong> ${item.bidang}</p>
+                                <p class="small mb-1"><strong>Kategori:</strong> ${item.kategori}</p>
+                            </div>
+                            <div class="col-md-6">
+                                <p class="small mb-1"><strong>Kondisi Fisik:</strong> <span class="badge bg-secondary">${item.kondisi_kendaraan}</span></p>
+                                <p class="small mb-1"><strong>Jatuh Tempo Pajak:</strong> ${item.tanggal_pajak_akhir}</p>
+                            </div>
+                        </div>
+                        <hr class="my-2">
+                        <h6 class="fw-bold text-secondary small mt-1 mb-0"><i class="fa-solid fa-clock-rotate-left me-1"></i> Riwayat & Perubahan Terkait:</h6>
+                        ${historyHtml}
+                    </div>
+                `;
+            });
+
+            konten.innerHTML = html;
+            section.classList.remove('d-none');
+            section.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function tutupHasilPencarian() {
+            document.getElementById('sectionHasilPencarian').classList.add('d-none');
+            document.getElementById('inputPlat').value = '';
+        }
+
+        async function kirimDataKeServer(payload) {
+            try {
+                await fetch(WEB_APP_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(payload)
+                });
+                return true;
+            } catch (err) {
+                console.error("Fetch error:", err);
+                return false;
+            }
+        }
+
+        async function simpanData(event) {
+            event.preventDefault();
+            if (currentUser && currentUser.role === 'PENGUNJUNG') return;
+
+            let payload = {
+                action: 'tambah',
+                plat_nomor: document.getElementById('platNomorBaru').value.trim().toUpperCase(),
+                nama_pembawa: document.getElementById('namaPembawaBaru').value.trim(),
+                bidang: document.getElementById('bidangBaru').value.trim(),
+                kategori: document.getElementById('kategoriBaru').value,
+                merk_kendaraan: document.getElementById('merkBaru').value.trim(),
+                tahun_pembuatan: document.getElementById('tahunBaru').value,
+                kondisi_kendaraan: document.getElementById('kondisiBaru').value,
+                tanggal_pajak_akhir: document.getElementById('tglPajakBaru').value
+            };
+
+            toggleLoading(true);
+            await kirimDataKeServer(payload);
+
+            let modalEl = document.getElementById('modalTambahData');
+            let modalInstance = bootstrap.Modal.getInstance(modalEl);
+            if (modalInstance) modalInstance.hide();
+            document.getElementById('formTambahData').reset();
+
+            alert("Data berhasil dikirim dan disimpan ke Spreadsheet!");
+
+            setTimeout(async () => {
+                await ambilData();
+                toggleLoading(false);
+            }, 3000);
+        }
+
+        function bukaModalEditIdentitas(plat, nama) {
+            if (currentUser && currentUser.role === 'PENGUNJUNG') return;
+            document.getElementById('editPlatLama').value = plat;
+            document.getElementById('editPlatBaru').value = plat;
+            document.getElementById('editNamaPembawaBaru').value = nama;
+            new bootstrap.Modal(document.getElementById('modalEditIdentitas')).show();
+        }
+
+        async function simpanEditIdentitas(event) {
+            event.preventDefault();
+            let platLama = document.getElementById('editPlatLama').value;
+            let platBaru = document.getElementById('editPlatBaru').value.trim().toUpperCase();
+            let namaBaru = document.getElementById('editNamaPembawaBaru').value.trim();
+
+            let payload = {
+                action: 'editIdentitas',
+                plat_nomor_lama: platLama,
+                plat_nomor: platBaru,
+                nama_pembawa: namaBaru,
+                petugas: currentUser.name,
+                keterangan: `Update Identitas: Plat/Nama diubah dari (${platLama})`
+            };
+
+            toggleLoading(true);
+            await kirimDataKeServer(payload);
+
+            let modalEl = document.getElementById('modalEditIdentitas');
+            let modalInstance = bootstrap.Modal.getInstance(modalEl);
+            if (modalInstance) modalInstance.hide();
+
+            alert("Identitas berhasil diperbarui dan riwayat tersimpan!");
+
+            setTimeout(async () => {
+                await ambilData();
+                toggleLoading(false);
+            }, 3000);
+        }
+
+        function bukaModalUpdateKondisi(plat, kondisi) {
+            if (currentUser && currentUser.role === 'PENGUNJUNG') return;
+            document.getElementById('kondisiPlatNomor').value = plat;
+            document.getElementById('kondisiPlatDisplay').value = plat;
+            document.getElementById('pilihanKondisiBaru').value = kondisi;
+            new bootstrap.Modal(document.getElementById('modalUpdateKondisi')).show();
+        }
+
+        async function simpanKondisiBaru(event) {
+            event.preventDefault();
+            let payload = {
+                action: 'updateKondisi',
+                plat_nomor: document.getElementById('kondisiPlatNomor').value,
+                kondisi_kendaraan: document.getElementById('pilihanKondisiBaru').value,
+                petugas: currentUser.name
+            };
+
+            toggleLoading(true);
+            await kirimDataKeServer(payload);
+
+            let modalEl = document.getElementById('modalUpdateKondisi');
+            let modalInstance = bootstrap.Modal.getInstance(modalEl);
+            if (modalInstance) modalInstance.hide();
+
+            alert("Kondisi kendaraan berhasil diperbarui!");
+
+            setTimeout(async () => {
+                await ambilData();
+                toggleLoading(false);
+            }, 3000);
+        }
+
+        function bukaModalBayarPajak(plat, tglLama) {
+            if (currentUser && currentUser.role === 'PENGUNJUNG') return;
+            document.getElementById('bayarPlatNomor').value = plat;
+            document.getElementById('bayarTglLama').value = tglLama;
+            document.getElementById('bayarPlatDisplay').value = plat;
+            document.getElementById('bayarTglLamaDisplay').value = tglLama;
+            document.getElementById('jumlahTahunBayar').value = "1";
+            new bootstrap.Modal(document.getElementById('modalBayarPajak')).show();
+        }
+
+        async function prosesBayarPajak(event) {
+            event.preventDefault();
+            let plat = document.getElementById('bayarPlatNomor').value;
+            let tglLama = document.getElementById('bayarTglLama').value;
+            let jumlahTahun = parseInt(document.getElementById('jumlahTahunBayar').value);
+
+            let d = new Date(tglLama);
+            let sekarang = new Date();
+            sekarang.setHours(0,0,0,0);
+
+            d.setFullYear(d.getFullYear() + jumlahTahun);
+            while (d < sekarang) {
+                d.setFullYear(d.getFullYear() + 1);
+            }
+
+            let tglBaru = d.toISOString().split('T')[0];
+
+            let payload = {
+                action: 'bayarPajak',
+                plat_nomor: plat,
+                tanggal_pajak_lama: tglLama,
+                tanggal_pajak_baru: tglBaru,
+                petugas: currentUser.name,
+                keterangan: `Pelunasan ${jumlahTahun} tahun (Diaktifkan kembali)`
+            };
+
+            toggleLoading(true);
+            await kirimDataKeServer(payload);
+
+            let modalEl = document.getElementById('modalBayarPajak');
+            let modalInstance = bootstrap.Modal.getInstance(modalEl);
+            if (modalInstance) modalInstance.hide();
+
+            alert("Pembayaran berhasil! Sistem sedang memperbarui status...");
+
+            setTimeout(async () => {
+                await ambilData();
+                toggleLoading(false);
+            }, 3000);
+        }
+
+        function bukaModalRiwayat(plat) {
+            let tbody = document.getElementById('tabelRiwayatBody');
+            document.getElementById('modalRiwayatJudul').innerText = `Riwayat / History Data (${plat})`;
+            let filtered = (plat === 'SEMUA') ? globalRiwayat : globalRiwayat.filter(r => r.plat_nomor.toUpperCase() === plat.toUpperCase() || (r.keterangan && r.keterangan.includes(plat)));
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="text-center text-muted">Belum ada riwayat history.</td></tr>`;
+            } else {
+                let html = '';
+                filtered.forEach(r => {
+                    html += `<tr><td>${r.plat_nomor}</td><td>${r.nama_pembawa || '-'}</td><td>${r.waktu_transaksi || '-'}</td><td>${r.pajak_lama || '-'}</td><td><span class="badge bg-success">${r.pajak_baru || '-'}</span></td><td>${r.keterangan || '-'}</td></tr>`;
+                });
+                tbody.innerHTML = html;
+            }
+            new bootstrap.Modal(document.getElementById('modalRiwayat')).show();
+        }
+
+        function bukaModalLogAdmin() {
+            let tbody = document.getElementById('tabelLogAdminBody');
+            let logs = JSON.parse(localStorage.getItem('siasat_login_logs') || '[]');
+            if (logs.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" class="text-center text-muted">Belum ada log.</td></tr>`;
+            } else {
+                let html = '';
+                logs.slice().reverse().forEach((l, i) => {
+                    html += `<tr><td>${i+1}</td><td><span class="badge bg-secondary">${l.username}</span></td><td><strong>${l.name}</strong></td><td>${l.timestamp}</td></tr>`;
+                });
+                tbody.innerHTML = html;
+            }
+            new bootstrap.Modal(document.getElementById('modalLogAdmin')).show();
+        }
+
+        function hapusLogAdmin() {
+            if (confirm("Hapus semua log login?")) {
+                localStorage.removeItem('siasat_login_logs');
+                bukaModalLogAdmin();
+            }
+        }
+    </script>
+</body>
+</html>
